@@ -1,420 +1,567 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="ru" data-badge>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Voco Sticker Shop</title>
-    <link rel="stylesheet" href="style.css">
-    <!-- Google Fonts for premium look -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
-    <!-- Telegram Web App SDK -->
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <!-- Lottie Player -->
-    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Liquid Glass Tab Bar</title>
+<meta name="theme-color" content="#000000">
+<style>
+:root{--u:min(.62px,calc((100vw - 24px)/915));--blue:#3a8bf7;color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;overflow:hidden;overscroll-behavior:none;color:#fff;font-family:-apple-system,"SF Pro Text",Inter,system-ui,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none}
+
+/* фон как на референсе: «эквалайзер» из капсул; можно удалить .bg целиком */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:radial-gradient(ellipse 60% 40% at 50% 46%,#0c1330,transparent 75%),#0a0a0d}
+.bg i{position:absolute;width:calc(37*var(--u));border-radius:99px;
+  left:calc(50% + var(--cx)*var(--u) - 18.5*var(--u));top:calc(50% + var(--t)*var(--u));height:calc((var(--b) - var(--t))*var(--u));
+  background:linear-gradient(var(--c1,#fff),var(--c2,#dfe6f5));
+  box-shadow:calc(-5*var(--u)) 0 calc(8*var(--u)) #0a35ff,calc(5*var(--u)) 0 calc(8*var(--u)) #1b4dff,0 0 calc(28*var(--u)) rgba(40,90,255,.55)}
+.bg i.dim{--c1:#77757c;--c2:#5d5c66;box-shadow:calc(-4*var(--u)) 0 calc(7*var(--u)) rgba(30,70,255,.55),calc(4*var(--u)) 0 calc(7*var(--u)) rgba(255,130,40,.35)}
+.bg i.warm{--c1:#d98a2b;--c2:#7a4a52;box-shadow:calc(-5*var(--u)) 0 calc(8*var(--u)) rgba(40,170,90,.55),calc(5*var(--u)) 0 calc(8*var(--u)) rgba(160,50,220,.6)}
+
+.stage{position:fixed;inset:0;z-index:1;display:grid;place-items:center}
+.dock{display:flex;align-items:center;justify-content:center;gap:calc(24*var(--u))}
+.circle{position:relative;width:calc(191*var(--u));height:calc(191*var(--u));display:grid;place-items:center;cursor:grab;color:#fff;touch-action:none;translate:var(--ox,0px) var(--oy,0px);scale:var(--cx,1) var(--cy,1)}
+.circle>.ics{opacity:calc(1 - var(--sp,0))}
+.ics{display:grid;place-items:center}
+.ics svg{grid-area:1/1}
+.circle svg{height:calc(70*var(--u));width:auto}
+.sthumb{position:absolute;inset:0;overflow:hidden;opacity:var(--sp,0);pointer-events:none}
+.sclone{position:absolute;inset:0;display:grid;place-items:center;color:#fff}
+#slens{background:rgba(90,90,90,.3)}
+/* лупа/книга ⇄ глобус на вкладке «Настройки» */
+.ics svg{transition:opacity .3s,transform .55s cubic-bezier(.2,1.3,.35,1)}
+.circle .ics svg.ic-g{opacity:0;transform:rotate(-140deg) scale(.35);height:calc(56*var(--u))}
+.circle.lang .ics svg.ic-s{opacity:0;transform:rotate(140deg) scale(.35)}
+.circle.lang .ics svg.ic-g{opacity:1;transform:none}
+.circle.spin .ics svg.ic-g{animation:gspin .85s cubic-bezier(.25,.8,.25,1)}
+@keyframes gspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+/* меню языка */
+.scrim{position:fixed;inset:0;z-index:9;display:none;touch-action:none}
+.scrim.on{display:block}
+.matte.menu{position:fixed;z-index:10;left:0;top:0;width:0;height:0;padding:0;border-radius:999px;touch-action:none;
+  display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;overflow:hidden;
+  visibility:hidden;pointer-events:none;overscroll-behavior:contain;
+  -webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,calc(.2*var(--mp,0))),inset 0 -1px 1px rgba(255,255,255,calc(.06*var(--mp,0))),inset 0 0 calc(26px*var(--mp,0)) rgba(255,255,255,calc(.07*var(--mp,0))),0 calc(18px*var(--mp,0)) calc(48px*var(--mp,0)) rgba(0,0,0,calc(.55*var(--mp,0)));
+  will-change:left,top,width,height,border-radius}
+.lmenu::before{corner-shape:inherit}
+.lmenu::after{content:"";position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;pointer-events:none;opacity:var(--gl,0);filter:blur(7px);
+  background:radial-gradient(70% 26% at 45% 17%,rgba(255,255,255,.22),transparent 72%),radial-gradient(78% 30% at 50% 87%,rgba(255,255,255,.34),transparent 72%),radial-gradient(60% 20% at 40% 47%,rgba(255,255,255,.09),transparent 72%)}
+.mwrap{position:relative;z-index:1;flex:none;width:var(--mw,210px);padding:18px 0}
+/* кружок прячется, пока вместо него «живёт» меню */
+.circle{transition:opacity .16s}
+.circle.mo{opacity:0;transition:opacity .06s}
+.mi{position:relative;height:44px;margin:0 12px;padding-left:49px;display:flex;align-items:center;border-radius:22px;font-size:17px;color:#fff;white-space:nowrap;
+  opacity:0;transform:translateY(6px) scale(.94);filter:blur(5px);transition:background .12s,opacity .12s,transform .15s,filter .15s}
+.lmenu.on .mi{opacity:1;transform:none;filter:none;
+  transition:background .12s,opacity .26s ease calc(10ms + var(--i)*26ms),transform .45s cubic-bezier(.2,1.2,.35,1) calc(10ms + var(--i)*26ms),filter .3s ease calc(10ms + var(--i)*26ms)}
+.mi.hl{background:rgba(255,255,255,.14)}
+.mi .ck{position:absolute;left:18px;top:50%;width:15px;height:15px;margin-top:-7.5px;opacity:0}
+.mi.sel .ck{opacity:1}
+
+.matte{border-radius:999px;background:rgba(60,60,60,.26);-webkit-backdrop-filter:blur(2px) saturate(1.8);backdrop-filter:blur(2px) saturate(1.8);border:0;
+  box-shadow:inset 0 0 8px rgba(255,255,255,.05),0 8px 24px rgba(0,0,0,.3)}
+.matte::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;filter:blur(.4px);
+  background:linear-gradient(90deg,rgba(255,255,255,.03) 0,rgba(255,255,255,.12) 16%,rgba(255,255,255,.2) 36%,rgba(255,255,255,.22) 50%,rgba(255,255,255,.2) 64%,rgba(255,255,255,.12) 84%,rgba(255,255,255,.03) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.glass{border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.25);box-shadow:inset 0 0 16px -4px rgba(255,255,255,.45),0 10px 26px rgba(0,0,0,.4)}
+.solid{-webkit-backdrop-filter:saturate(1.8);backdrop-filter:saturate(1.8);background:rgba(33,33,33,.48);border-radius:999px;opacity:clamp(0,calc(1 - var(--p)*4),1);will-change:transform,opacity;backface-visibility:hidden}
+.thumb{border:1px solid rgba(255,255,255,.1);box-shadow:0 calc(6px + var(--p)*10px) calc(18px + var(--p)*20px) rgba(0,0,0,calc(.3 + var(--p)*.25));opacity:clamp(0,calc(var(--p)*4),1);overflow:hidden;will-change:transform,opacity;backface-visibility:hidden}
+.lens{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:rgba(40,40,40,.18);box-shadow:inset 0 0 calc(22*var(--u)) calc(3*var(--u)) rgba(0,0,0,.1)}
+.lens .tabs{inset:auto;left:calc(-14*var(--u) - var(--x)*298*var(--u) - var(--tx)*var(--u) - 1px);top:calc(-14*var(--u) - 1px);width:calc(620*var(--u));height:calc(190*var(--u));
+  transform-origin:calc(161*var(--u) + var(--x)*298*var(--u) + var(--tx)*var(--u)) calc(95*var(--u));scale:calc((1 + .5*(var(--sy,1) - 1))/var(--sx,1)) calc((1 + .5*(var(--sy,1) - 1))/var(--sy,1))}
+.lens .gap,.lens .tab.on .gap{stroke:#282828}
+.bar{position:relative;width:calc(620*var(--u));height:calc(190*var(--u));touch-action:none;cursor:grab}
+.bar.down{cursor:grabbing}
+.base{position:absolute;inset:0}
+.fil{position:absolute;left:calc(-60*var(--u));top:calc(-40*var(--u));width:calc(963*var(--u));height:calc(270*var(--u));pointer-events:none;background:rgba(60,60,60,.26);-webkit-backdrop-filter:blur(2px) saturate(1.8);backdrop-filter:blur(2px) saturate(1.8);clip-path:path('M0 0 Z')}
+.thumb,.solid{position:absolute;top:calc(14*var(--u));left:calc(14*var(--u) + var(--x)*298*var(--u));width:calc(294*var(--u));height:calc(162*var(--u));translate:calc(var(--tx)*var(--u)) 0;scale:var(--sx) var(--sy);pointer-events:none}
+.tabs{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,calc(298*var(--u)));padding:0 calc(12*var(--u));pointer-events:none}
+.tab{all:unset;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(10*var(--u));font-size:calc(30*var(--u));font-weight:600;line-height:1.2;color:#fff;transition:color .25s;pointer-events:auto}
+.tab:focus-visible{outline:2px solid var(--blue);outline-offset:-4px;border-radius:999px}
+.tab.on{color:var(--blue)}
+.ico{position:relative;height:calc(70*var(--u));display:grid;place-items:center}
+.ico svg{height:100%;width:auto;display:block}
+.av{width:calc(62*var(--u));height:calc(62*var(--u));border-radius:50%;background:#7d8a97 center/cover no-repeat;display:grid;place-items:center;overflow:hidden;transition:box-shadow .25s}
+.av svg{width:100%;height:100%;display:block}
+.tab.on .av{box-shadow:0 0 0 calc(3*var(--u)) var(--blue)}
+.bdg{display:none;position:absolute;left:calc(50*var(--u));top:calc(1*var(--u));width:calc(41*var(--u));height:calc(41*var(--u));border-radius:50%;place-items:center;font-style:normal;font-weight:700;font-size:calc(27*var(--u));line-height:1;color:#fff;background:linear-gradient(#ff5d52,#f0453b);box-shadow:0 calc(2*var(--u)) calc(6*var(--u)) rgba(0,0,0,.35)}
+html[data-badge] .bdg{display:grid;animation:bdgin .45s cubic-bezier(.3,1.6,.4,1) both}
+@keyframes bdgin{from{transform:scale(0)}to{transform:scale(1)}}
+</style>
 </head>
 <body>
-    <!-- Splash Screen -->
-    <div id="splashScreen" class="splash-screen">
-        <div class="splash-logo-wrap">
-            <lottie-player src="https://raw.githubusercontent.com/vovashmyhol/Voco-Stickers/refs/heads/main/Splash.json" background="transparent" speed="1" loop autoplay></lottie-player>
-        </div>
+<div class="bg"><i class="dim" style="--cx:-380;--t:20;--b:95"></i><i class="warm" style="--cx:-332;--t:-12;--b:95"></i><i class="dim" style="--cx:-284;--t:2;--b:95"></i><i class="dim" style="--cx:-236;--t:-38;--b:95"></i><i class="dim" style="--cx:-188;--t:-5;--b:95"></i><i style="--cx:-116;--t:-120;--b:100"></i><i style="--cx:-69;--t:-175;--b:100"></i><i style="--cx:-21;--t:-175;--b:-108"></i><i class="dim" style="--cx:-21;--t:-22;--b:100"></i><i style="--cx:26;--t:-85;--b:100"></i><i style="--cx:73;--t:-96;--b:100"></i><i style="--cx:120;--t:-82;--b:100"></i><i class="dim" style="--cx:176;--t:-25;--b:95"></i><i class="warm" style="--cx:224;--t:6;--b:95"></i><i class="warm" style="--cx:272;--t:-5;--b:95"></i><i class="warm" style="--cx:320;--t:10;--b:95"></i><i class="dim" style="--cx:368;--t:28;--b:95"></i><i style="--cx:26;--t:-135;--b:-106;--c1:#ffb347;--c2:#fff"></i></div>
+<div class="stage">
+ <div class="dock">
+  <div class="bar" id="bar" style="--x:0;--tx:0;--sx:1;--sy:1;--p:0">
+    <div class="matte base" id="base"></div>
+    <div class="fil" id="fil"></div>
+    <div class="solid"></div>
+    <div class="tabs" id="tabs">
+      <button class="tab on" aria-label="Подарки" data-ia="aria-label:gifts">
+        <span class="ico"><svg viewBox="9.56 8.83 55.88 55.88"><path fill="currentColor" d="M35.09,24.65 C35.09,24.65 31.21,24.65 31.21,24.65 C29.23,24.65 27.70,24.15 26.62,23.15 C25.53,22.15 24.97,20.97 24.97,19.62 C24.97,18.30 25.42,17.28 26.29,16.53 C27.18,15.77 28.31,15.40 29.71,15.40 C31.20,15.40 32.47,15.93 33.52,16.96 C34.56,18.01 35.09,19.40 35.09,21.15 C35.09,21.15 35.09,24.65 35.09,24.65 C35.09,24.65 39.91,24.65 39.91,24.65 C39.91,24.65 39.91,21.15 39.91,21.15 C39.91,19.40 40.11,18.01 41.15,16.96 C42.20,15.93 43.47,15.40 44.97,15.40 C46.36,15.40 47.49,15.77 48.36,16.53 C49.25,17.28 49.68,18.30 49.68,19.62 C49.68,20.97 49.13,22.15 48.04,23.15 C46.95,24.15 45.43,24.65 43.45,24.65 C43.45,24.65 39.91,24.65 39.91,24.65 C39.91,24.65 51.90,24.65 51.90,24.65 C52.63,23.97 53.20,23.18 53.63,22.27 C54.04,21.36 54.25,20.37 54.25,19.28 C54.25,17.69 53.86,16.28 53.06,15.03 C52.25,13.80 51.18,12.81 49.84,12.11 C48.5,11.42 46.97,11.06 45.31,11.06 C43.47,11.06 41.86,11.53 40.43,12.47 C39.00,13.40 37.97,14.73 37.34,16.45 C36.70,14.73 35.68,13.40 34.25,12.47 C32.81,11.53 31.19,11.06 29.35,11.06 C27.70,11.06 26.20,11.42 24.85,12.11 C23.48,12.81 22.42,13.80 21.62,15.03 C20.81,16.28 20.42,17.69 20.42,19.28 C20.42,20.37 20.62,21.36 21.04,22.27 C21.46,23.18 22.04,23.97 22.77,24.65 C22.77,24.65 35.09,24.65 35.09,24.65z"/><path fill="currentColor" d="M39.91,62.47 C39.91,62.47 39.91,41.52 39.91,41.52 C39.91,41.52 56.43,41.52 56.43,41.52 C56.56,41.52 56.70,41.52 56.84,41.49 C56.84,41.49 56.84,56.02 56.84,56.02 C56.84,59.59 53.95,62.47 50.38,62.47 C50.38,62.47 39.91,62.47 39.91,62.47z M35.08,41.52 C35.08,41.52 18.15,41.52 18.15,41.52 C18.15,41.52 18.15,56.02 18.15,56.02 C18.15,59.59 21.04,62.47 24.61,62.47 C24.61,62.47 35.08,62.47 35.08,62.47 C35.08,62.47 35.08,41.52 35.08,41.52z M16.54,24.61 C14.77,24.61 13.32,26.04 13.32,27.82 C13.32,27.82 13.32,34.27 13.32,34.27 C13.32,36.06 14.77,37.5 16.54,37.5 C16.54,37.5 35.08,37.5 35.08,37.5 C35.08,37.5 35.08,26.90 35.08,26.90 C35.08,26.36 35.36,25.84 35.84,25.54 C35.84,25.54 37.06,24.77 37.06,24.77 C37.33,24.61 37.66,24.61 37.93,24.77 C37.93,24.77 39.15,25.54 39.15,25.54 C39.63,25.84 39.91,26.36 39.91,26.90 C39.91,26.90 39.91,37.5 39.91,37.5 C39.91,37.5 56.43,37.5 56.43,37.5 C56.56,37.5 56.70,37.50 56.84,37.54 C56.84,37.54 56.84,37.5 56.84,37.5 C56.84,37.5 58.45,37.5 58.45,37.5 C60.22,37.5 61.66,36.06 61.66,34.27 C61.66,34.27 61.66,27.82 61.66,27.82 C61.66,26.04 60.22,24.61 58.45,24.61 C58.45,24.61 16.54,24.61 16.54,24.61z"/></svg></span>
+        <span data-i="gifts">Подарки</span>
+      </button>
+      <button class="tab" aria-label="Настройки" data-ia="aria-label:settings">
+        <span class="ico"><span class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4.2" fill="rgba(255,255,255,.85)"/><path d="M3.5 22c.8-4.6 4.2-7 8.5-7s7.7 2.4 8.5 7z" fill="rgba(255,255,255,.85)"/></svg></span><i class="bdg">!</i></span>
+        <span data-i="settings">Настройки</span>
+      </button>
     </div>
+    <div class="glass thumb" id="thumb"><div class="lens" id="lens"></div></div>
+  </div>
+  <div class="matte circle" id="search" role="button" tabindex="0" aria-label="Gifts Learn">
+    <span class="ics"><svg class="ic-g" viewBox="14.44 14.88 71.51 71.51" fill="currentColor"><path fill-rule="evenodd" d="M69.828,55.17 C69.828,55.17 74.818,68.643 74.818,68.643 C74.818,68.643 64.838,68.643 64.838,68.643 C64.838,68.643 69.828,55.17 69.828,55.17z M74.517,50.554 C72.905,46.203 66.751,46.203 65.139,50.554 C65.139,50.554 57.714,70.6 57.714,70.6 C57.714,70.6 54.282,79.87 54.282,79.87 C53.679,81.421 54.476,83.192 56.037,83.77 C57.597,84.348 59.355,83.522 59.908,81.953 C59.908,81.953 62.616,74.643 62.616,74.643 C62.616,74.643 77.04,74.643 77.04,74.643 C77.04,74.643 79.748,81.953 79.748,81.953 C80.32,83.496 82.06,84.296 83.604,83.725 C85.147,83.153 85.947,81.412 85.375,79.869 C85.375,79.869 81.942,70.6 81.942,70.6 C81.942,70.6 74.517,50.553 74.517,50.553 C74.517,50.553 74.517,50.554 74.517,50.554z M42.748,19.912 C42.748,18.266 41.394,16.912 39.748,16.912 C38.102,16.912 36.748,18.266 36.748,19.912 C36.748,19.912 36.748,24.366 36.748,24.366 C36.748,24.366 17.438,24.366 17.438,24.366 C15.792,24.366 14.438,25.72 14.438,27.366 C14.438,29.012 15.792,30.366 17.438,30.366 C17.438,30.366 50.287,30.366 50.287,30.366 C48.365,36.25 44.51,42.38 40.013,48.005 C37.043,44.429 34.089,40.314 31.607,35.817 C30.812,34.376 28.971,33.845 27.53,34.64 C26.09,35.436 25.559,37.276 26.354,38.717 C29.22,43.909 32.654,48.614 36.072,52.641 C31.491,57.728 26.875,61.909 23.718,64.418 C22.43,65.442 22.212,67.345 23.236,68.633 C24.261,69.922 26.164,70.139 27.452,69.115 C30.752,66.492 35.432,62.261 40.112,57.117 C44.127,61.303 47.779,64.382 50.037,66.014 C51.358,66.995 53.253,66.715 54.234,65.393 C55.215,64.072 54.873,62.133 53.552,61.152 C51.473,59.648 47.936,56.654 44.052,52.554 C49.401,45.999 54.437,38.204 56.545,30.366 C56.545,30.366 63.835,30.366 63.835,30.366 C65.481,30.366 66.835,29.012 66.835,27.366 C66.835,25.72 65.481,24.366 63.835,24.366 C63.835,24.366 42.749,24.366 42.749,24.366 C42.749,24.366 42.749,19.912 42.749,19.912 C42.749,19.912 42.748,19.912 42.748,19.912z"/></svg><svg class="ic-s" viewBox="4.09 3.74 19.83 19.83" fill="currentColor"><path d="M14.861,19.499 C15.749,18.839 17.085,18.365 18.465,18.365 C19.906,18.365 21.269,18.752 22.191,19.376 C22.191,19.376 22.191,8.671 22.191,8.671 C21.497,7.695 20.011,7.054 18.465,7.054 C16.874,7.054 15.468,7.704 14.861,8.714 C14.861,8.714 14.861,19.5 14.861,19.5 C14.861,19.5 14.861,19.499 14.861,19.499z M5.809,19.376 C6.731,18.752 8.094,18.366 9.535,18.366 C10.915,18.366 12.251,18.84 13.139,19.499 C13.139,19.499 13.139,8.715 13.139,8.715 C12.532,7.705 11.135,7.054 9.535,7.054 C7.988,7.054 6.503,7.695 5.809,8.671 C5.809,8.671 5.809,19.376 5.809,19.376z M4.086,20.343 C4.086,20.343 4.086,8.416 4.086,8.416 C4.086,8.24 4.112,8.091 4.209,7.924 C5.035,6.49 7.083,5.33 9.535,5.33 C11.407,5.33 13.068,6.05 14,7.097 C14.932,6.051 16.593,5.33 18.465,5.33 C20.917,5.33 22.965,6.49 23.791,7.923 C23.878,8.072 23.92,8.243 23.914,8.415 C23.914,8.415 23.914,20.342 23.914,20.342 C23.914,21.142 23.387,21.502 22.763,21.502 C22.429,21.502 22.156,21.335 21.769,21.098 C20.803,20.456 19.669,20.078 18.5,20.087 C17.238,20.095 16.024,20.582 15.107,21.449 C14.703,21.836 14.369,21.976 14,21.976 C13.63,21.976 13.306,21.836 12.893,21.449 C11.978,20.579 10.763,20.092 9.5,20.088 C8.331,20.079 7.197,20.457 6.23,21.098 C5.844,21.336 5.571,21.503 5.237,21.503 C4.613,21.503 4.086,21.143 4.086,20.343z"/></svg></span>
+    <div class="glass soft sthumb"><div class="lens" id="slens" data-soft="1"></div></div>
+  </div>
+ </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="matte menu lmenu" id="lmenu" role="menu" aria-label="Язык" data-ia="aria-label:langTitle"><div class="mwrap" id="mwrap">
+  <div class="mi sel" role="menuitemradio" aria-checked="true" data-lang="ru"><svg class="ck" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8.5l4 4 9-10"/></svg>Русский</div>
+  <div class="mi" role="menuitemradio" aria-checked="false" data-lang="en"><svg class="ck" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8.5l4 4 9-10"/></svg>English</div>
+  <div class="mi" role="menuitemradio" aria-checked="false" data-lang="uk"><svg class="ck" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8.5l4 4 9-10"/></svg>Українська</div>
+  <div class="mi" role="menuitemradio" aria-checked="false" data-lang="ko"><svg class="ck" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8.5l4 4 9-10"/></svg>한국어</div>
+  <div class="mi" role="menuitemradio" aria-checked="false" data-lang="zh"><svg class="ck" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8.5l4 4 9-10"/></svg>中文</div>
+</div></div>
+<svg width="0" height="0" style="position:absolute" color-interpolation-filters="sRGB"><defs id="defs"></defs></svg>
+<script>
+// Liquid Glass: SVG feDisplacementMap + backdrop-filter (техника archisvaze/liquid-glass)
+const surf = x => Math.pow(1 - Math.pow(1 - x, 4), .25);
+function profile(T, B, ior, N = 128) {
+  const eta = 1 / ior, p = new Float64Array(N);
+  for (let i = 0; i < N; i++) {
+    const x = i / N, y = surf(x), dx = x < 1 ? 1e-4 : -1e-4;
+    const d = (surf(x + dx) - y) / dx, m = Math.hypot(d, 1), nx = -d / m, ny = -1 / m;
+    const k = 1 - eta * eta * (1 - ny * ny);
+    if (k < 0) continue;
+    const s = Math.sqrt(k);
+    p[i] = -(eta * ny + s) * nx * ((y * B + T) / (eta - (eta * ny + s) * ny));
+  }
+  return p;
+}
+const k0 = (x, y, w) => (y * w + x) * 4 + 3;
+function maps(w, h, r, B, p, mx) {
+  const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); return [c, x, x.createImageData(w, h)]; };
+  const [c1, x1, i1] = mk(), [c2, x2, i2] = mk(), a = i1.data, b = i2.data;
+  const N = p.length, wB = w - 2 * r, hB = h - 2 * r, Bs = B * 2.5, sx = Math.cos(Math.PI / 3), sy = Math.sin(Math.PI / 3);
+  for (let i = 0; i < a.length; i += 4) { a[i] = a[i + 1] = 128; a[i + 3] = 255; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const X = x < r ? x - r : x >= w - r ? x - r - wB : 0, Y = y < r ? y - r : y >= h - r ? y - r - hB : 0;
+    const d2 = X * X + Y * Y;
+    if (d2 > (r + 1) ** 2) continue;
+    const d = Math.sqrt(d2);
+    if (!d) { b[k0(x, y, w)] = 0; continue; }
+    const op = d < r ? 1 : 1 - (d - r), k = (y * w + x) * 4, cs = X / d, sn = Y / d, fs = r - d;
+    if (op <= 0) continue;
+    if (d2 >= Math.max(r - B, 0) ** 2) {
+      const disp = p[Math.min(Math.max(fs / B * N, 0) | 0, N - 1)] || 0;
+      a[k] = (128 + (-cs * disp / mx) * 127 * op + .5) | 0;
+      a[k + 1] = (128 + (-sn * disp / mx) * 127 * op + .5) | 0;
+    }
+    if (d2 >= Math.max(r - Bs, 0) ** 2) {
+      const dot = Math.abs(cs * sx + (-sn) * sy), edge = Math.sqrt(Math.max(0, 1 - (1 - fs) ** 2)), co = dot * edge, col = (255 * co) | 0;
+      b[k] = b[k + 1] = b[k + 2] = col; b[k + 3] = (col * co * op) | 0;
+    }
+  }
+  x1.putImageData(i1, 0, 0); x2.putImageData(i2, 0, 0);
+  return [c1.toDataURL(), c2.toDataURL()];
+}
+function filterFor(el, id) {
+  const w = el.offsetWidth, h = el.offsetHeight;
+  if (w < 2 || h < 2) return '';
+  const soft = !!el.dataset.soft, r = h / 2, B = Math.min(h * (soft ? .15 : .34), r - 1), p = profile(h * (soft ? .2 : .42), B, soft ? 1.5 : 1.9);
+  const mx = Math.max(...Array.from(p, Math.abs)) || 1, [disp, spec] = maps(w, h, r, B, p, mx);
+  return `<filter id="${id}" x="0%" y="0%" width="100%" height="100%">
+<feGaussianBlur in="SourceGraphic" stdDeviation="0.2" result="bl"/>
+<feImage href="${disp}" x="0" y="0" width="${w}" height="${h}" result="dm"/>
+${id === 'lg-thumb' || id === 'bd-drop' ? (() => {
+  // хроматическая аберрация как в iOS: каждый канал преломляется чуть по-разному, по краю капли — еле заметная радужная кайма
+  const S = mx * .6, ch = (n, k, m) => `<feDisplacementMap in="bl" in2="dm" scale="${(S * k).toFixed(3)}" xChannelSelector="R" yChannelSelector="G" result="d${n}"/><feColorMatrix in="d${n}" type="matrix" values="${m}" result="c${n}"/>`;
+  return ch('R', 1.07, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0')
+    + ch('G', 1, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0')
+    + ch('B', .93, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0')
+    + '<feBlend in="cR" in2="cG" mode="screen" result="cRG"/><feBlend in="cRG" in2="cB" mode="screen" result="dp"/>';
+})() : `<feDisplacementMap in="bl" in2="dm" scale="${mx * (soft ? .1 : .4)}" xChannelSelector="R" yChannelSelector="G" result="dp"/>`}
+<feColorMatrix in="dp" type="saturate" values="${id === 'bd-drop' ? 1.8 : 5}" result="ds"/>
+<feImage href="${spec}" x="0" y="0" width="${w}" height="${h}" result="sl"/>
+<feComposite in="ds" in2="sl" operator="in" result="sm"/>
+<feComponentTransfer in="sl" result="sf"><feFuncA type="linear" slope="${soft ? 0 : id === 'lg-thumb' || id === 'bd-drop' ? .22 : 1}"/></feComponentTransfer>
+<feBlend in="sm" in2="dp" mode="normal" result="ws"/>
+<feBlend in="sf" in2="ws" mode="normal"/></filter>`;
+}
+const isChromium = /Chrome\//.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+const $ = id => document.getElementById(id);
+const bar = $('bar'), base = $('base'), fil = $('fil'), thumb = $('thumb'), lens = $('lens');
+const search = $('search'), slens = $('slens');
+base.dataset.soft = '1'; search.dataset.soft = '1';
+const bdEls = [[base, 'bd-base'], [search, 'bd-search'], [thumb, 'bd-drop']], glassEls = [[lens, 'lg-thumb'], [slens, 'lg-search']];
+slens.innerHTML = '<div class="sclone">' + search.querySelector('.ics').outerHTML + '</div>';
+function rebuild() {
+  $('defs').innerHTML = glassEls.concat(isChromium ? bdEls : []).map(([el, id]) => filterFor(el, id)).join('');
+  glassEls.forEach(([el, id]) => el.style.filter = `url(#${id})`);
+  // backdrop-filter: url(#svg) умеет только Chromium; в Safari/WebView iOS остаётся обычное размытие из CSS
+  if (isChromium) bdEls.forEach(([el, id]) => { const v = `url(#${id}) blur(${id === 'bd-drop' ? 0 : 1.5}px) saturate(1.8)`; el.style.backdropFilter = v; el.style.webkitBackdropFilter = v; });
+}
+let t;
+const ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(rebuild, 80); });
+glassEls.concat(bdEls).forEach(([el]) => ro.observe(el));
+rebuild();
 
-    <div id="app" class="is-loading">
-        <!-- Background Layers -->
-        <div class="main-background"></div>
-        <div class="creators-background"></div>
+const hap = {
+  select: () => { try { navigator.vibrate && navigator.vibrate(6); } catch (e) {} },
+  impact: s => { try { navigator.vibrate && navigator.vibrate(s === 'medium' ? 18 : 10); } catch (e) {} }
+};
+// Язык интерфейса (ru / en / uk / ko / zh), выбор запоминается
+let LANG = 'ru'; try { const sv = localStorage.getItem('lang'); if (['ru', 'en', 'uk', 'ko', 'zh'].includes(sv)) LANG = sv; } catch (e) {}
+const T = {
+  ru: { gifts: 'Подарки', settings: 'Настройки', langTitle: 'Язык', learn: 'Gifts Learn' },
+  en: { gifts: 'Gifts', settings: 'Settings', langTitle: 'Language', learn: 'Gifts Learn' },
+  uk: { gifts: 'Подарунки', settings: 'Налаштування', langTitle: 'Мова', learn: 'Gifts Learn' },
+  ko: { gifts: '선물', settings: '설정', langTitle: '언어', learn: 'Gifts Learn' },
+  zh: { gifts: '礼物', settings: '设置', langTitle: '语言', learn: 'Gifts Learn' }
+};
 
-        <!-- Scroll-triggered Blur Overlay -->
-        <div id="scrollOverlay" class="scroll-overlay"></div>
+// Переключатель: «каплю» можно таскать туда-сюда, пока палец зажат; при отпускании она примагничивается
+const tabs = [...$('tabs').children], tabsEl = $('tabs');
+const clone = tabsEl.cloneNode(true); clone.removeAttribute('id'); clone.setAttribute('aria-hidden', 'true');
+clone.querySelectorAll('button').forEach(b => b.tabIndex = -1); lens.appendChild(clone);
+const cloneTabs = [...clone.children];
+let dirv = 1, cur = 0, vel = 0, target = 0, press = 0, pvel = 0, down = false, grab = 0, active = 0;
+let pRaw = 0, pT = 0, pV = 0, mv = 0, mvv = 0, zz = 0, zzv = 0, wasMoving = false, lag = 0, lagv = 0, Lf = 0, Lfv = 0, Rf = 0, Rfv = 0, ds = 1, edgeInit = false, imp = 0, impv = 0, peakv = 0, wallPk = 0, prevCmp = 0, pop = 0, popv = 0, ho = 0, hov = 0;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+let hi = 0;
+function highlight(i) { if (i === hi) return; hi = i; popv += down ? 5 : 0; [tabs, cloneTabs].forEach(arr => arr.forEach((el, n) => el.classList.toggle('on', n === i))); }
+function setActive(i) {
+  highlight(i); if (i === active) return; active = i; hap.select();
+  search.classList.toggle('lang', i === 1);
+  const k = i === 1 ? 'langTitle' : 'learn'; search.dataset.ia = 'aria-label:' + k; search.setAttribute('aria-label', T[LANG][k]);
+  if (i !== 1 && typeof hideLang === 'function') hideLang();
+}
+function ptr(e) {
+  const rc = tabsEl.getBoundingClientRect(), w = tabs[0].offsetWidth, pad = (rc.width - w * 2) / 2;
+  return (e.clientX - rc.left - pad) / w;
+}
+function place(p, now) {
+  const raw = p - .5 - grab;
+  target = raw < 0 ? raw * .3 : raw > 1 ? 1 + (raw - 1) * .3 : raw;
+  if (pT) { const dt = Math.max(.008, (now - pT) / 1000); pV += ((raw - pRaw) / dt - pV) * .35; }
+  pRaw = raw; pT = now;
+  highlight(clamp(Math.round(raw), 0, 1));
+}
+bar.addEventListener('pointerdown', e => {
+  bar.setPointerCapture(e.pointerId); down = true; bar.classList.add('down');
+  pV = 0; pT = 0; startCur = cur; downX = e.clientX; dragged = false; hit = 0; pending = false;
+  const p = ptr(e); grab = Math.abs(p - (cur + .5)) < .5 ? p - (cur + .5) : 0; place(p, e.timeStamp);
+});
+bar.addEventListener('pointermove', e => { if (down) { if (Math.abs(e.clientX - downX) > 8) dragged = true; place(ptr(e), e.timeStamp); } });
+['pointerup', 'pointercancel'].forEach(n => bar.addEventListener(n, e => {
+  if (!down) return; down = false; bar.classList.remove('down');
+  if (e.timeStamp - pT > 90) pV = 0;
+  pV = clamp(pV, -9, 9);
+  const dest = clamp(Math.round(pRaw + pV * .1), 0, 1);
+  target = dest; setActive(dest);
+  vel += pV * .3;
+  // сила удара: сколько капле лететь + насколько резко её бросили (тап ≈ .45, бросок до 1.4, чуть сдвинул ≈ 0)
+  const dist = Math.abs(dest - (dragged ? cur : startCur));
+  hit = clamp(dist * .45 + Math.abs(pV) / 8, 0, 1.4); pending = hit > .04;
+}));
+tabs.forEach((el, n) => el.addEventListener('click', e => { if (e.detail === 0) { target = n; setActive(n); } }));
 
-        <!-- Scrolling Headroom Spacer -->
-        <div class="scroll-headroom"></div>
+// Стеклянная кнопка-кружок: «тугая» жидкая капля — тянется с сопротивлением, растёт при зажатии, пружинит назад
+const sU = () => search.offsetWidth / 191;
+function glassBtn(el, getL) {
+  let x0 = 0, y0 = 0, d = false, ox = 0, oy = 0, vx = 0, vy = 0, tx = 0, ty = 0, pr = 0, pv = 0;
+  const soft = (v, L) => L * Math.tanh(v / (L * 3.4));
+  el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); d = true; x0 = e.clientX; y0 = e.clientY; tx = ty = 0; });
+  el.addEventListener('pointermove', e => { if (!d) return; const L = getL(); tx = soft(e.clientX - x0, L); ty = soft(e.clientY - y0, L); });
+  ['pointerup', 'pointercancel'].forEach(n => el.addEventListener(n, () => { d = false; tx = ty = 0; }));
+  return dt => {
+    const k = d ? 260 : 150, c = d ? 24 : 9, n = 4, h = dt / n;
+    for (let i = 0; i < n; i++) {
+      vx += (-k * (ox - tx) - c * vx) * h; ox += vx * h;
+      vy += (-k * (oy - ty) - c * vy) * h; oy += vy * h;
+      pv += (-230 * (pr - (d ? 1 : 0)) - 16 * pv) * h; pr += pv * h;
+    }
+    const L = getL(), ax = Math.min(1.3, Math.abs(ox) / L), ay = Math.min(1.3, Math.abs(oy) / L), sc = 1 + .14 * pr;
+    el.style.setProperty('--ox', ox.toFixed(2) + 'px');
+    el.style.setProperty('--oy', oy.toFixed(2) + 'px');
+    el.style.setProperty('--cx', (sc * (1 + .14 * ax - .07 * ay)).toFixed(4));
+    el.style.setProperty('--cy', (sc * (1 + .14 * ay - .07 * ax)).toFixed(4));
+    el.style.setProperty('--sp', clamp(pr, 0, 1).toFixed(3));
+  };
+}
+const circleStep = glassBtn(search, () => 70 * sU());
 
-        <!-- Tabs Container -->
-        <div id="tabsContainer" class="tabs-container">
-            <!-- Voco Tab (Current Content) -->
-            <div id="vocoTab" class="tab-pane active">
-                <!-- Header Content -->
-                <header class="main-header">
-                    <div class="brand-logo-wrap">
-                        <img src="voco_logo.jpg" alt="Voco Logo" class="brand-logo">
-                    </div>
-                    <div class="brand-info">
-                        <div class="brand-name">
-                            <h1>VOCO</h1>
-                            <img src="verify.WEBP" alt="Verified" class="verify-badge">
-                        </div>
-                        <a href="https://t.me/voco_in" class="channel-link" target="_blank">by <span>@voco_in</span></a>
-                    </div>
-                </header>
+// Меню языка: на вкладке «Настройки» кружок превращается в глобус, по нажатию вырастает меню
+const lmenu = $('lmenu'), scrim = $('scrim'), litems = [...lmenu.querySelectorAll('.mi')];
+let lopen = false, lhl = -1, lpressed = false;
+function applyLang() {
+  const d = T[LANG];
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i]').forEach(el => { const v = d[el.dataset.i]; if (v != null) el.textContent = v; });
+  document.querySelectorAll('[data-ia]').forEach(el => el.dataset.ia.split(';').forEach(p => { const [a, k] = p.split(':'); if (d[k] != null) el.setAttribute(a, d[k]); }));
+  litems.forEach(el => { const on = el.dataset.lang === LANG; el.classList.toggle('sel', on); el.setAttribute('aria-checked', on); });
+}
+function setLang(l) {
+  if (l === LANG) return;
+  LANG = l; try { localStorage.setItem('lang', l); } catch (e) {}
+  const els = [...document.querySelectorAll('.tabs')];
+  els.forEach(e => { e.style.transition = 'opacity .16s'; e.style.opacity = '0'; });
+  setTimeout(() => { applyLang(); els.forEach(e => e.style.opacity = ''); }, 170);
+  setTimeout(() => els.forEach(e => e.style.transition = ''), 420);
+}
+function spin() { search.classList.remove('spin'); void search.offsetWidth; search.classList.add('spin'); setTimeout(() => search.classList.remove('spin'), 900); }
 
-                <!-- Collections Section -->
-                <section class="collections-section">
-                    <div class="collections-header">
-                        <h2 class="section-title">Collections</h2>
-                        <span class="soon-badge">Soon</span>
-                    </div>
-                    <div class="collections-carousel" id="collectionsCarousel">
-                        <div class="pack-card skeleton-placeholder skeleton"></div>
-                        <div class="pack-card skeleton-target disabled-pack" id="vocoPack">
-                            <div class="pack-supply-tag">333/333</div>
-                            <img src="vatmans%20banner.PNG" alt="Voco Pack" class="pack-image">
-                        </div>
-                    </div>
-                    <div class="carousel-dots">
-                        <span class="dot active"></span>
-                    </div>
-                </section>
-            </div>
+// Морфинг кнопки в меню: прямоугольник меню пружинно «вырастает» из прямоугольника кнопки (позиция, размер, радиус, цвет стекла)
+const mwrap = $('mwrap');
+litems.forEach((el, n) => el.style.setProperty('--i', n));
+const F = { left: 0, top: 0, w: 0, h: 0 };
+const SQ = !!(window.CSS && CSS.supports && CSS.supports('corner-shape', 'superellipse(2)')), R_END = SQ ? 72 : 64;
+const lerp = (a, b, q) => a + (b - a) * q;
+// Две пружины: A — кнопка быстро раздувается в стеклянную каплю, B — капля «формируется» в блок меню. Закрытие — в обратном порядке.
+let mA = 0, mAv = 0, mB = 0, mBv = 0, tA = 0, tB = 0, mraf = 0, mLast = 0, mScroll = false, itemsOn = false;
+function applyMenu() {
+  const b = search.getBoundingClientRect(), A = mA, B = mB, Ac = clamp(A, 0, 1), Bc = clamp(B, 0, 1);
+  const D = Math.max(b.width * 1.3, F.w * .9);
+  const cx = lerp(b.left + b.width / 2, F.left + F.w / 2, .3), cy = lerp(b.top + b.height / 2, F.top + F.h / 2, .3);
+  const bw = lerp(b.width, D, A), bh = lerp(b.height, D, A), bl = lerp(b.left, cx - D / 2, A), bt = lerp(b.top, cy - D / 2, A);
+  const w = Math.max(2, lerp(bw, F.w, B)), h = Math.max(2, lerp(bh, F.h, B));
+  const rad = Math.min(lerp(bw / 2, R_END, clamp(B, 0, 1.15)), w / 2, h / 2);
+  const st = lmenu.style;
+  st.left = lerp(bl, F.left, B).toFixed(2) + 'px'; st.top = lerp(bt, F.top, B).toFixed(2) + 'px';
+  st.width = w.toFixed(2) + 'px'; st.height = h.toFixed(2) + 'px'; st.borderRadius = rad.toFixed(2) + 'px';
+  const c = Math.round(lerp(60, 36, Bc)), al = lerp(.62, .48, Bc).toFixed(3);
+  st.background = `rgba(${c},${c},${c},${al})`;
+  if (SQ) st.cornerShape = `superellipse(${lerp(1, 2.15, Bc).toFixed(3)})`;
+  st.setProperty('--mp', clamp(Ac * .55 + Bc * .45, 0, 1).toFixed(3));
+  st.setProperty('--gl', (Ac * (1 - Bc)).toFixed(3));   // блики капли гаснут по мере превращения в блок
+  if (lopen && !itemsOn && B > .3) { itemsOn = true; lmenu.classList.add('on'); }
+  if (tA === 0) {
+    st.opacity = A < .2 ? Math.max(0, A / .2).toFixed(3) : 1;
+    if (A < .3 && search.classList.contains('mo')) { search.classList.remove('mo'); spin(); }
+  } else st.opacity = 1;
+}
+function mtick(now) {
+  const dt = Math.min(.033, (now - mLast) / 1000 || .016); mLast = now;
+  if (lopen && mA > .6 && tB === 0) tB = 1;
+  if (!lopen && mB < .4 && tA === 1) tA = 0;
+  const kA = lopen ? 700 : 600, cA = 2 * (lopen ? .62 : .95) * Math.sqrt(kA);
+  const kB = lopen ? 330 : 430, cB = 2 * (lopen ? .6 : .9) * Math.sqrt(kB), n = 4, h = dt / n;
+  for (let i = 0; i < n; i++) {
+    mAv += (-kA * (mA - tA) - cA * mAv) * h; mA += mAv * h;
+    mBv += (-kB * (mB - tB) - cB * mBv) * h; mB += mBv * h;
+  }
+  const still = Math.abs(mA - tA) < .0008 && Math.abs(mAv) < .01 && Math.abs(mB - tB) < .0008 && Math.abs(mBv) < .01;
+  if (still && (lopen ? tB === 1 : tA === 0)) { mA = tA; mB = tB; mAv = mBv = 0; applyMenu(); mraf = 0; return menuDone(); }
+  applyMenu(); mraf = requestAnimationFrame(mtick);
+}
+function menuRun() { if (!mraf) { mLast = performance.now(); mraf = requestAnimationFrame(mtick); } }
+function menuDone() {
+  if (tA === 0) {
+    lmenu.style.visibility = 'hidden'; lmenu.style.pointerEvents = 'none'; lmenu.style.overflowY = 'hidden';
+    search.classList.remove('mo'); return;
+  }
+  if (mScroll) { lmenu.style.overflowY = 'auto'; lmenu.style.justifyContent = 'flex-start'; }
+}
+function showLang() {
+  if (lopen) return;
+  const r = search.getBoundingClientRect();
+  F.w = Math.min(210, innerWidth - 32); mwrap.style.setProperty('--mw', F.w + 'px');
+  const ch = mwrap.offsetHeight; F.h = Math.min(ch, innerHeight - 24); mScroll = ch > F.h;
+  // меню вырастает из кнопки вверх и влево (если сверху нет места — вниз)
+  let up = true; F.top = r.bottom - F.h;
+  if (F.top < 12) { up = false; F.top = clamp(r.top, 12, Math.max(12, innerHeight - 12 - F.h)); }
+  F.left = clamp(r.right - F.w, 8, innerWidth - F.w - 8);
+  lmenu.style.justifyContent = up ? 'flex-end' : 'flex-start'; lmenu.style.overflowY = 'hidden';
+  lopen = true; itemsOn = false; tA = 1; tB = 0; applyMenu();
+  lmenu.style.visibility = 'visible'; lmenu.style.pointerEvents = 'auto';
+  search.classList.add('mo');
+  scrim.classList.add('on'); hap.impact('medium');
+  menuRun();
+}
+function hideLang() {
+  if (!lopen) return;
+  lopen = false; itemsOn = false; lmenu.classList.remove('on'); scrim.classList.remove('on'); setHl(-1, true);
+  lmenu.style.overflowY = 'hidden'; lmenu.scrollTop = 0; tB = 0; menuRun();
+}
+function setHl(i, quiet) {
+  if (i === lhl) return; const first = lhl === -1; lhl = i;
+  litems.forEach((el, n) => el.classList.toggle('hl', n === i));
+  if (i >= 0 && !first && !quiet) hap.select();
+}
+const itemAt = e => {
+  const m = lmenu.getBoundingClientRect();
+  if (e.clientX < m.left || e.clientX > m.right) return -1;
+  return litems.findIndex(el => { const r = el.getBoundingClientRect(); return e.clientY >= r.top && e.clientY <= r.bottom; });
+};
+let cmoved = 0, cx0 = 0, cy0 = 0;
+search.addEventListener('pointerdown', e => { cx0 = e.clientX; cy0 = e.clientY; cmoved = 0; });
+search.addEventListener('pointermove', e => { cmoved = Math.max(cmoved, Math.hypot(e.clientX - cx0, e.clientY - cy0)); });
+search.addEventListener('click', () => {
+  if (!search.classList.contains('lang')) return;
+  lopen ? hideLang() : showLang();
+});
+scrim.addEventListener('click', () => { if (lopen) hideLang(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && lopen) hideLang(); });
+lmenu.addEventListener('pointerdown', e => { lpressed = true; lmenu.setPointerCapture(e.pointerId); setHl(itemAt(e)); });
+lmenu.addEventListener('pointermove', e => { if (lpressed) setHl(itemAt(e)); });
+lmenu.addEventListener('pointerup', e => {
+  lpressed = false; const i = itemAt(e);
+  if (i < 0) return setHl(-1);
+  hap.impact('light'); setLang(litems[i].dataset.lang); setTimeout(hideLang, 160);
+});
+lmenu.addEventListener('pointercancel', () => { lpressed = false; setHl(-1); });
+applyLang();
 
-            <!-- Creators Tab -->
-            <div id="creatorsTab" class="tab-pane">
-                <div class="creators-header-spacer"></div>
-
-                <div class="creators-banner">
-                    <img src="creators%20banner.PNG" alt="Banner" class="banner-img">
-                    <div class="banner-content">
-                        <h2>Top Creators</h2>
-                        <p>Explore packs from the best artists</p>
-                    </div>
-                </div>
-
-                <section class="creators-collections">
-                    <div class="collection-header">
-                        <img src="creators_packs.webp" alt="Creators Packs" class="section-icon">
-                        <h2 class="section-title">New Arrivals</h2>
-                    </div>
-                    <div class="creators-grid">
-                        <div class="creator-card" id="kittenPack">
-                            <img src="Kitten/CAACAgIAAxUAAWn8ngkaS9tMy3lKuzIr40hAyubNAAK8iQAChGexS4oMmkGTCWnzOwQ.webp" alt="Kitten Pack" class="creator-card-img">
-                            <div class="creator-card-info">
-                                <span class="creator-name">Kitten</span>
-                                <span class="creator-price">by <a href="https://t.me/vovnx" class="creator-link" target="_blank">@vovnx</a></span>
-                            </div>
-                        </div>
-                        <!-- 
-                        <div class="creator-card">
-                            <div class="creator-card-img skeleton"></div>
-                            <div class="creator-card-info">
-                                <span class="creator-name">Voco Edition</span>
-                                <span class="creator-price">by <a href="https://t.me/PolyaKorniyuk" class="creator-link" target="_blank">@PolyaKorniyuk</a></span>
-                            </div>
-                        </div>
-                         -->
-                    </div>
-                </section>
-            </div>
-        </div>
-
-        <!-- 2-Tab Bottom Bar + Separate Profile Button -->
-        <div class="bottom-nav-container">
-            <nav class="bottom-nav-main">
-                <div id="navIndicator" class="nav-indicator"></div>
-                <div class="tab-item active" id="tabVoco" onclick="switchTab('voco')">
-                    <div class="tab-icon">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-5-9c.83 0 1.5-.67 1.5-1.5S7.83 8 7 8s-1.5.67-1.5 1.5.67 1.5 1.5 1.5zm10 0c.83 0 1.5-.67 1.5-1.5S17.83 8 17 8s-1.5.67-1.5 1.5.67 1.5 1.5 1.5zm-5 5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>
-                    </div>
-                    <span class="tab-label">VOCO</span>
-                </div>
-                <div class="tab-item" id="tabCreators" onclick="switchTab('creators')">
-                    <div class="tab-icon">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4v2h16V4zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1zm-9 4H6v-4h6v4z"/></svg>
-                    </div>
-                    <span class="tab-label">Creators</span>
-                </div>
-            </nav>
-            
-            <!-- Separate Profile Button -->
-            <button class="profile-nav-circle" id="profileBtn" onclick="openProfile()">
-                <img id="navUserPhoto" src="voco_logo.jpg" alt="Profile" class="nav-avatar-large">
-            </button>
-        </div>
-
-
-        <!-- Profile View -->
-        <div id="profileView" class="profile-page">
-            <div class="profile-header-bg" id="profileHeaderBg"></div>
-            <div class="profile-stars-bg" id="profileStarsBg"></div>
-            <div class="profile-content">
-                <div class="profile-main-info">
-                    <div class="profile-avatar-container-large">
-                        <img src="Corone.PNG" alt="Crown" class="user-crown">
-                        <div class="profile-avatar-large">
-                            <img id="userPhotoLarge" src="voco_logo.jpg" alt="User Avatar">
-                        </div>
-                    </div>
-                    <h1 id="userName" class="user-name-title">User Name</h1>
-                    <div class="user-stats">
-                        <span class="stat-item"><span id="packCount">0</span> паков</span>
-                        <div class="user-id-container" id="copyId">
-                            <span id="userId" class="user-id-text">123456789</span>
-                            <svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                        </div>
-                    </div>
-                </div>
-                <div class="profile-collections-wrapper">
-                    <button class="crafted-toggle-btn" id="craftedToggle">
-                        <img src="Mint.webp" alt="Mint">
-                    </button>
-                    <div class="profile-collections-selector" id="collectionsSelector">
-                        <div class="selector-content">
-                            <span class="selector-title">Collections</span>
-                        </div>
-                        <div class="selector-arrow">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-                        </div>
-                    </div>
-                    <div class="collections-dropdown" id="collectionsDropdown">
-                        <div class="dropdown-inner">
-                            <button class="filter-opt active" data-filter="all">
-                                <span>All Packs</span>
-                                <div class="opt-radio"></div>
-                            </button>
-                            <button class="filter-opt" data-filter="VocoX">
-                                <div class="opt-left">
-                                    <span>Vatman family</span>
-                                    <img src="verify.WEBP" alt="Verified" class="opt-icon-small" style="margin-left: 4px;">
-                                </div>
-                                <div class="opt-radio"></div>
-                            </button>
-                            <button class="filter-opt" data-filter="Kitten">
-                                <span>Kitten Pack</span>
-                                <div class="opt-radio"></div>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="inventory-grid" id="inventoryGrid">
-                    <!-- Stickers will be injected here -->
-                </div>
-
-                <!-- Gift Code Trigger (Now inside Profile) -->
-                <div class="gift-code-trigger-wrap">
-                    <span id="openGiftCode" class="gift-code-link">Enter a gift code</span>
-                </div>
-            </div>
-        </div>
-            </div>
-        </div>
-
-        <!-- Detailed Pack Modal -->
-        <div id="packModal" class="modal-overlay">
-            <div class="modal-content">
-                <div id="modalBgOverlay" class="modal-bg-overlay"></div>
-                <div class="modal-handle"></div>
-                
-                <div class="modal-top-nav">
-                    <button class="modal-close-small" id="closeModal">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                    </button>
-                    <div class="modal-header-centered">
-                        <div class="slider-dots-mini" id="modalDots">
-                            <span class="m-dot active"></span>
-                            <span class="m-dot"></span>
-                            <span class="m-dot"></span>
-                            <span class="m-dot"></span>
-                            <span class="m-dot"></span>
-                            <span class="m-dot"></span>
-                        </div>
-                    </div>
-                    <div class="nft-soon-badge">NFT soon</div>
-                </div>
-
-                <div class="modal-body">
-                    <div class="pack-preview-area">
-                        <div class="lottie-slider" id="lottieSlider">
-                            <!-- Slides will be injected or kept as 6 placeholders -->
-                            <div class="lottie-slide">
-                                <lottie-player src="https://raw.githubusercontent.com/vovashmyhol/Voco-Stickers/refs/heads/main/Vatman.json" background="transparent" speed="1" loop autoplay></lottie-player>
-                            </div>
-                            <div class="lottie-slide">
-                                <lottie-player src="https://raw.githubusercontent.com/vovashmyhol/Voco-Stickers/refs/heads/main/Choco.json" background="transparent" speed="1" loop autoplay></lottie-player>
-                            </div>
-                            <div class="lottie-slide">
-                                <lottie-player src="https://raw.githubusercontent.com/vovashmyhol/Voco-Stickers/refs/heads/main/Pink.json" background="transparent" speed="1" loop autoplay></lottie-player>
-                            </div>
-                            <div class="lottie-slide">
-                                <lottie-player src="https://raw.githubusercontent.com/vovashmyhol/Voco-Stickers/refs/heads/main/Sad.json" background="transparent" speed="1" loop autoplay></lottie-player>
-                            </div>
-                            <div class="lottie-slide">
-                                <lottie-player src="https://raw.githubusercontent.com/vovashmyhol/Voco-Stickers/refs/heads/main/Vatman.json" background="transparent" speed="1" loop autoplay></lottie-player>
-                            </div>
-                            <div class="lottie-slide">
-                                <lottie-player src="https://raw.githubusercontent.com/vovashmyhol/Voco-Stickers/refs/heads/main/Vatman.json" background="transparent" speed="1" loop autoplay></lottie-player>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <h2 class="pack-title-bold">Vatman family</h2>
-                    
-                    <div class="info-card" id="marketInfo">
-                        <div class="info-row">
-                            <span class="info-label">Supply</span>
-                            <span class="info-value" id="supplyValue">333 of 333</span>
-                        </div>
-                        <div class="info-divider"></div>
-                        <div class="info-row">
-                            <span class="info-label">Price</span>
-                            <div class="info-value price-stars">
-                                <span id="priceValue">15</span>
-                                <img src="stars-DBKMczxe.png" alt="Stars" class="star-icon-img">
-                            </div>
-                        </div>
-                        <div id="ownerRow" style="display: none;">
-                            <div class="info-divider"></div>
-                            <div class="info-row">
-                                <span class="info-label">Owner</span>
-                                <span class="info-value" id="ownerName">User Name</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="modal-actions">
-                        <div id="extraActions" class="extra-actions" style="display: none;">
-                            <button class="modal-action-circle disabled" id="mintBtn">
-                                <img src="Mint.webp" alt="Mint">
-                            </button>
-                            <button class="modal-action-circle disabled" id="transferBtn">
-                                <img src="Transfer.webp" alt="Transfer">
-                            </button>
-                        </div>
-                        <button class="premium-action-button" id="buyBtn">Get</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Success Modal -->
-    <div id="successModal" class="success-overlay" style="display: none;">
-        <div class="success-stars-bg"></div>
-        <div class="success-content">
-            <div class="sticker-reveal-wrap">
-                <div id="starExplosion" class="star-explosion"></div>
-                <div class="breathing-container">
-                    <img src="Sticker.PNG" alt="Success Sticker" class="reveal-sticker-base">
-                    <div class="reveal-lottie-overlay" id="successLottieContainer">
-                        <!-- First frame or Lottie will be injected here -->
-                    </div>
-                </div>
-            </div>
-            <h2 class="success-title">Pack added to profile!</h2>
-            <button class="success-ok-btn" id="successOkBtn">OK</button>
-        </div>
-    </div>
-
-    <!-- Crown Reward Modal -->
-    <div id="rewardModal" class="reward-overlay" style="display: none;">
-        <div class="reward-content">
-            <div class="modal-handle"></div>
-            <div class="reward-stars-bg"></div>
-            <div class="reward-main">
-                <div class="reward-avatar-wrap">
-                    <div id="rewardExplosion" class="star-explosion"></div>
-                    <img src="Corone.PNG" alt="Crown" class="reward-crown">
-                    <div class="reward-avatar">
-                        <img id="rewardUserPhoto" src="voco_logo.jpg" alt="User Avatar">
-                    </div>
-                </div>
-                <h2 class="reward-title">King of Voco!</h2>
-                <p class="reward-subtitle">You've collected 5 packs. The crown is yours!</p>
-                <button class="reward-ok-btn" id="rewardOkBtn">OK</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Minting Confirmation Modal -->
-    <div id="mintConfirmModal" class="modal-overlay full-screen" style="display: none;">
-        <div class="mint-confirm-content">
-            <!-- Space Background -->
-            <div class="reward-stars-bg"></div>
-            
-            <!-- Showcase of potential results -->
-            <div class="mint-showcase" id="mintShowcase">
-                <!-- Flying cards will be injected here -->
-            </div>
-
-            <button class="modal-close-small" id="closeMintConfirm">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-            </button>
-            
-            <div class="mint-confirm-body">
-                <div class="mint-preview-card grad-10">
-                    <div class="preview-sticker">
-                        <lottie-player src="https://raw.githubusercontent.com/vovashmyhol/Voco-Stickers/refs/heads/main/Vatman.json" background="transparent" speed="1" loop autoplay></lottie-player>
-                    </div>
-                    <div class="preview-badge">Epic #007</div>
-                </div>
-
-                <h2 class="mint-confirm-title">Craft Unique Sticker</h2>
-                <p class="mint-confirm-text">
-                    This action will consume your <b>Vatman family</b> pack to create <b>one unique sticker</b> with a random rarity, background, and serial number.
-                </p>
-
-                <div class="btn-wrap">
-                    <div id="btnStarsContainer" class="star-explosion btn-stars-pos"></div>
-                    <button class="main-action-btn mint-start-btn" id="confirmMintStart">Start Crafting</button>
-                </div>
-                <button class="secondary-btn" id="cancelMint">Maybe later</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Minting Overlay (Crafting Animation) -->
-    <div id="mintingOverlay" class="minting-overlay" style="display: none;">
-        <div class="crafting-nexus">
-            <div class="nexus-glow"></div>
-            <div class="nexus-particles"></div>
-            <div class="swirling-stickers" id="swirlingStickers">
-                <!-- Stickers will be injected here during animation -->
-            </div>
-            <div class="nexus-core">
-                <lottie-player src="https://raw.githubusercontent.com/vovashmyhol/Voco-Stickers/refs/heads/main/Splash.json" background="transparent" speed="2" loop autoplay></lottie-player>
-            </div>
-        </div>
-        <h2 class="crafting-text">Crafting Uniqueness...</h2>
-    </div>
-
-    <!-- Mint Result Modal -->
-    <div id="mintResultModal" class="mint-result-overlay" style="display: none;">
-        <div class="result-confetti" id="resultConfetti"></div>
-        <div class="result-content">
-            <div class="minted-card-wrap">
-                <div id="mintedCard" class="minted-card">
-                    <div class="card-number" id="cardSerialNumber">#4421</div>
-                    <div class="card-sticker-container" id="cardStickerContainer">
-                        <!-- Result sticker here -->
-                    </div>
-                    <div class="card-shine"></div>
-                </div>
-            </div>
-            <h2 class="result-title">New Item Created!</h2>
-            <p class="result-subtitle">This sticker is now unique and belongs to you.</p>
-            <button class="result-close-btn" id="mintResultCloseBtn">Awesome!</button>
-        </div>
-    </div>
-
-    <!-- Gift Code Modal -->
-    <div id="giftModal" class="modal-overlay">
-        <div class="modal-content gift-modal-content">
-            <div class="modal-handle"></div>
-            <h2 class="gift-modal-title">Redeem Gift</h2>
-            <p class="gift-modal-subtitle">Enter your secret code below</p>
-            
-            <div class="gift-input-wrap">
-                <input type="number" id="giftInput" placeholder="00000" pattern="\d*">
-            </div>
-
-            <button class="premium-action-button" id="redeemBtn">Redeem</button>
-            <button class="secondary-btn" id="closeGiftModal">Cancel</button>
-        </div>
-    </div>
-
-    <script src="app.js"></script>
+// капля прозрачная, поэтому в нижнем слое подписей вырезаем «дырку» точно под ней
+const solid = document.querySelector('.solid');
+let lifted = false, rimK = 0, flying = false;
+function cutTabs(g) {
+  // капля и «дырка» под ней включаются в одном кадре, поэтому подписи не пропадают на переходе
+  // кант живёт, пока палец зажат и пока капля летит; на вкладке гаснет и на отскоке не возвращается
+  const wob = Math.hypot(spl, splv / 14.5);
+  if (down) flying = true; else if (flying && !pending && Math.abs(cur - target) < .08) flying = false;   // долетела до вкладки — кант сразу гаснет
+  const on = down || flying;
+  lifted = on ? (lifted || g > .03) : (lifted && g > .01);
+  thumb.style.opacity = lifted ? '1' : '.001';
+  solid.style.opacity = lifted ? '0' : '1';
+  rimK = down ? clamp(g * 4, 0, 1) : on ? Math.max(clamp(g * 4, 0, 1), rimK * .95) : (rimK < .03 ? 0 : rimK * .65);
+  const rim = rimK, q = Math.min(clamp(g * 1.4, 0, 1), on ? 1 : rim);
+  thumb.style.borderColor = `rgba(255,255,255,${(.25 * rim).toFixed(3)})`;
+  thumb.style.boxShadow = `inset 0 0 16px -4px rgba(255,255,255,${(.45 * rim).toFixed(3)}),0 10px 26px rgba(0,0,0,${(.4 * rim).toFixed(3)})`;
+  // сила линзы нарастает и спадает плавно вместе с каплей
+  document.querySelectorAll('#lg-thumb feDisplacementMap').forEach(f => { f.dataset.s ||= f.getAttribute('scale'); f.setAttribute('scale', (f.dataset.s * q).toFixed(3)); });
+  const sat = document.querySelector('#lg-thumb feColorMatrix[type=saturate]'); if (sat) sat.setAttribute('values', (1 + 4 * q).toFixed(3));
+  const sf = document.querySelector('#lg-thumb feFuncA'); if (sf) sf.setAttribute('slope', (.22 * rim).toFixed(3));
+  document.querySelectorAll('#bd-drop feDisplacementMap').forEach(f => { f.dataset.s ||= f.getAttribute('scale'); f.setAttribute('scale', (f.dataset.s * rim).toFixed(3)); });
+  const bsat = document.querySelector('#bd-drop feColorMatrix[type=saturate]'); if (bsat) bsat.setAttribute('values', (1 + .8 * rim).toFixed(3));
+  const bsf = document.querySelector('#bd-drop feFuncA'); if (bsf) bsf.setAttribute('slope', (.22 * rim).toFixed(3));
+  let v = '';
+  if (lifted) {
+    const U = bar.offsetWidth / 620, k = n => parseFloat(bar.style.getPropertyValue(n));
+    const sx = k('--sx'), sy = k('--sy'), w = 294 * sx * U, h = 162 * sy * U;
+    const x = (14 + k('--x') * 298 + k('--tx') + 147) * U - w / 2, y = 95 * U - h / 2, rx = Math.min(81 * sx * U, w / 2), ry = h / 2;
+    const n = v => v.toFixed(2);
+    v = `path(evenodd,'M-200 -200H${n(bar.offsetWidth + 200)}V${n(bar.offsetHeight + 200)}H-200Z M${n(x + rx)} ${n(y)}H${n(x + w - rx)}A${n(rx)} ${n(ry)} 0 0 1 ${n(x + w - rx)} ${n(y + h)}H${n(x + rx)}A${n(rx)} ${n(ry)} 0 0 1 ${n(x + rx)} ${n(y)}Z')`;
+  }
+  tabsEl.style.clipPath = tabsEl.style.webkitClipPath = v;
+}
+let spl = 0, splv = 0, prevDiff = 0, hit = 0, pending = false, startCur = 0, downX = 0, dragged = false;  // «разливание» капли после прилёта на вкладку
+const SPILL = 5.2;      // сила разлива: больше — шире
+// сон: когда всё успокоилось, цикл анимации полностью останавливается и не тратит CPU/батарею
+let last = performance.now(), raf = 0, still = 0, prevState = '';
+function wake() { still = 0; if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(n => [bar, search].forEach(el => el.addEventListener(n, e => { if (n !== 'pointermove' || e.buttons) wake(); })));
+tabs.forEach(el => el.addEventListener('click', wake));
+addEventListener('resize', () => setTimeout(wake, 120));
+function loop(now) {
+  const rdt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+  const SPEED = .84; // скорость переключения: меньше — медленнее (1 — как было)
+  const dt = rdt * (down ? 1 : SPEED);
+  const k = down ? 210 : 230, c = down ? 22 : 1.75 * Math.sqrt(230), pk = 200, pc = 11;
+  const n = 4, h = dt / n;
+  for (let i = 0; i < n; i++) {
+    vel += (-k * (cur - target) - c * vel) * h; cur += vel * h;
+    pvel += (-pk * (press - (down ? 1 : 0)) - pc * pvel) * h; press += pvel * h;
+    lagv += (-180 * (lag - cur) - 2 * Math.sqrt(180) * lagv) * h; lag += lagv * h;
+  }
+  const moving = Math.abs(cur - target) > .1 || Math.abs(vel) > .9;
+  {
+    if (moving) peakv = Math.max(peakv, Math.abs(vel));
+    if (wasMoving && !moving && !down) { impv += hit * 2.5; hov += (cur > .5 ? 1 : -1) * hit * 850; peakv = 0; }
+    if (!wasMoving && moving) zzv += 1.4;
+    wasMoving = moving;
+    const mk = moving ? 380 : 900, mc = 2 * Math.sqrt(mk);
+    for (let i = 0; i < 4; i++) { mvv += (-mk * (mv - (moving ? 1 : 0)) - mc * mvv) * (dt / 4); mv += mvv * (dt / 4); }
+    mv = clamp(mv, -.2, 1.6);
+  }
+  { const zt = .02 * clamp(Math.abs(vel) / 6, 0, 1) + .04 * press;
+    for (let i = 0; i < 4; i++) { zzv += (-170 * (zz - zt) - 1.2 * Math.sqrt(170) * zzv) * (dt / 4); zz += zzv * (dt / 4); }
+    zz = clamp(zz, -.3, .3); }
+  for (let i = 0; i < 4; i++) { impv += (-210 * imp - 1.0 * Math.sqrt(210) * impv) * (dt / 4); imp += impv * (dt / 4); }
+  imp = clamp(imp, -.3, .3);
+  for (let i = 0; i < 4; i++) { popv += (-150 * pop - 26 * popv) * (dt / 4); pop += popv * (dt / 4); }
+  pop = clamp(pop, -.3, .7);
+  const g = (mv < 0 && press < .02) ? mv : Math.max(mv, press);
+  const st = clamp(Math.abs(vel) * .055, 0, .26) * (down ? 1 : .6);
+  const s = 1 + .04 * g + .035 * press, sy = 1 + .17 * g + .07 * press;
+  bar.style.setProperty('--x', cur.toFixed(4));
+  const sm = (v, m, K) => v <= m - K ? v : m - K * Math.exp(-(v - (m - K)) / K);
+  const cx = 12 + cur * 298 + 149;
+  // чем быстрее капля летит, тем дальше она может выехать за границы бара (удар сильнее — выезд больше)
+  wallPk = Math.max(wallPk * Math.exp(-dt * 2.2), clamp(Math.abs(vel) / 6, 0, 1));
+  const M = 36 + 62 * wallPk, KK = 26 + 26 * wallPk;
+  const horiz = w => [-sm(-(cx - w / 2), M, KK), sm(cx + w / 2, 620 + M, KK)];
+  if (Math.abs(vel) > .6) dirv = Math.sign(vel);
+  const jel = clamp((cur - lag) * dirv, -.55, .55);
+  let sxv = s * (1 + st) * (1 + .12 * jel) * (1 - .45 * zz) * (1 - .6 * imp), syv = sy * (1 + zz) * (1 + .4 * imp) * (1 + .3 * pop);
+  sxv *= 1 - .12 * pop;
+  sxv = Math.min(sxv, 1.08);
+  let [Lc, Rc] = horiz(294 * sxv);
+  const cmp = Math.max(0, 1 - (Rc - Lc) / (294 * sxv));
+  // удар о стенку: сила зависит от скорости — сплющивание + упругий отскок назад
+  if (cmp > .03 && prevCmp <= .03) impv += clamp(Math.abs(vel) / 4.5, .35, 1.6) * 6;
+  prevCmp = cmp;
+  vel -= (cur > .5 ? 1 : -1) * cmp * 650 * dt;
+  vel *= 1 - Math.min(.3, cmp * 3 * dt);
+  syv *= 1 + .55 * cmp;
+  const h0 = 162 * syv, h1 = sm(h0, 214 + 34 * clamp(pop, 0, 1), 14);
+  sxv *= Math.sqrt(h0 / h1); syv = h1 / 162;
+  [Lc, Rc] = horiz(294 * sxv);
+  { ds += (dirv - ds) * Math.min(1, dt * 12);
+    if (!edgeInit) { Lf = Lc; Rf = Rc; Lfv = Rfv = 0; edgeInit = true; }
+    const kk = 320, cc = 1.0 * Math.sqrt(kk);
+    for (let i = 0; i < 3; i++) { const h = dt / 3;
+      Lfv += (-kk * (Lf - Lc) - cc * Lfv) * h; Lf += Lfv * h;
+      Rfv += (-kk * (Rf - Rc) - cc * Rfv) * h; Rf += Rfv * h; }
+    Lc += (1 + ds) / 2 * (Lf - Lc); Rc += (1 - ds) / 2 * (Rf - Rc);
+    if (Rc - Lc < 120) { const m = (Lc + Rc) / 2; Lc = m - 60; Rc = m + 60; } }
+  for (let i = 0; i < 4; i++) { hov += (-220 * ho - 29.7 * hov) * (dt / 4); ho += hov * (dt / 4); }
+  Lc += ho; Rc += ho;
+  bar.style.setProperty('--tx', ((Lc + Rc) / 2 - cx).toFixed(3));
+  // удар о вкладку: чем быстрее прилетела капля, тем сильнее деформация
+  const diff = cur - target;
+  if (down) { splv = 0; spl *= Math.max(0, 1 - 20 * dt); }
+  else if (pending && (Math.abs(diff) < .02 || diff * prevDiff < 0)) { splv -= hit * SPILL; pending = false; }
+  prevDiff = diff;
+  // сначала сжимается по горизонтали и вылезает вверх-вниз, потом разливается в ширину, и так с затуханием
+  for (let i = 0; i < 4; i++) { splv += (-210 * spl - (.72 - .3 * Math.min(hit, 1.2)) * Math.sqrt(210) * splv) * (dt / 4); spl += splv * (dt / 4); }
+  spl = clamp(spl, -.34, .34);
+  bar.style.setProperty('--sx', ((Rc - Lc) / 294 * (1 + spl)).toFixed(4));
+  bar.style.setProperty('--sy', (syv * (1 - (spl < 0 ? .95 : .55) * spl)).toFixed(4));
+  bar.style.setProperty('--p', clamp(g, 0, 1).toFixed(3));
+  // край бара «тянется» к выступившей капле и жидко сливается с ней: гладкий (C2) smooth-min профилей бара и капли, без ступенек и переключений
+  { const U = bar.offsetWidth / 620, cxm = (Lc + Rc) / 2, r = 81 * syv, cy = 95, ex = r - cy;
+    let d = '';
+    if (ex > .05) {
+      const OX = 60, OY = 40, f = (x, y) => ((x + OX) * U).toFixed(2) + ' ' + ((y + OY) * U).toFixed(2);
+      const cL = Math.min(Lc + r, cxm), cR = Math.max(Rc - r, cxm);
+      const thumbY = x => { const q = x < cL ? cL - x : x > cR ? x - cR : 0; return q >= r ? 1e3 : cy - Math.sqrt(r * r - q * q); };
+      const barY = x => { const q = x < 95 ? 95 - x : x > 525 ? x - 525 : 0; return q ? 95 - Math.sqrt(Math.max(0, 9025 - q * q)) : 0; };
+      const K = 34 + 3.2 * ex, amp = Math.min(K / 6, .5 * ex), N = 175;
+      const mn = [], bl = []; let mb = 0;
+      for (let i = 0; i <= N; i++) {
+        const x = 620 * i / N, a = barY(x), b = thumbY(x), h = Math.max(K - Math.abs(a - b), 0) / K, u = clamp((a - b) / ex, 0, 1);
+        const v = amp * h * h * h * (1 - u * u); mn.push(Math.min(a, b)); bl.push(v); if (v > mb) mb = v;
+      }
+      if (mb > .12) for (const vert of [1, -1]) {
+        const Y = y => vert > 0 ? y : 190 - y; let pth = '';
+        for (let i = 0; i <= N; i++) pth += (i ? ' L' : 'M') + f(620 * i / N, Y(mn[i] - bl[i]));
+        for (let i = N; i >= 0; i--) pth += ' L' + f(620 * i / N, Y(mn[i]));
+        d += pth + ' Z';
+      }
+    }
+    fil.style.clipPath = fil.style.webkitClipPath = d ? `path('${d}')` : 'path("M0 0 Z")'; }
+  cutTabs(g);
+  circleStep(rdt);
+  const state = (bar.getAttribute('style') + search.getAttribute('style') + thumb.style.cssText).replace(/-?\d+\.\d+/g, v => Math.round(v * 400));   // дрожание в тысячных долях не считаем движением
+  still = !down && !pending && state === prevState ? still + 1 : 0; prevState = state;
+  raf = still < 24 ? requestAnimationFrame(loop) : 0;   // ~0.4 с без заметных изменений — засыпаем
+}
+wake();
+</script>
 </body>
 </html>

@@ -8,7 +8,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#0c0e11;font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#fff}
 #stage{position:fixed;left:50%;top:50%;width:var(--S,100vmin);height:var(--S,100vmin);overflow:hidden;contain:paint;transform:translate(-50%,-50%)}
 #bg{position:fixed;inset:0;width:100%;height:100%;opacity:.38}
-#glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 38% 58% at 50% 50%,#5a8cdc38,#0000 70%),radial-gradient(ellipse 32% 42% at 16% 24%,#785adc22,#0000 70%),radial-gradient(ellipse 32% 42% at 86% 80%,#c88c5a1c,#0000 70%);animation:glow 6.5s ease-in-out infinite}
+#glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 38% 58% at 50% 50%,#5a8cdc38,#0000 70%),radial-gradient(ellipse 32% 42% at 16% 24%,#785adc22,#0000 70%),radial-gradient(ellipse 32% 42% at 86% 80%,#c88c5a1c,#0000 70%);animation:glow 7s ease-in-out infinite}
 @keyframes glow{0%,100%{opacity:.5}50%{opacity:1}}
 #stars{position:fixed;inset:0;pointer-events:none}
 .s{position:absolute;border-radius:50%;background:#fff;opacity:.1;animation:tw var(--d) ease-in-out var(--l) infinite}
@@ -27,6 +27,13 @@ iframe{border:0;width:390px;height:844px;display:block;pointer-events:none}
 .st{position:absolute;right:30px;top:22px}
 .home{position:absolute;left:50%;bottom:8px;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:#fffc}
 .glare{position:absolute;inset:0;background:linear-gradient(115deg,#ffffff12,#fff0 32%);pointer-events:none}
+#mac{position:fixed;left:50%;top:50%;width:1312px;height:854px;margin:-427px 0 0 -656px;opacity:0}
+.lid{transform-origin:50% 100%;position:absolute;left:0;top:0;width:1312px;height:832px;border-radius:30px 30px 6px 6px;background:linear-gradient(135deg,#8d9096,#2b2d31 18%,#55585e 50%,#202226 80%,#777a80);box-shadow:0 40px 80px #000c,0 0 0 1px #000,inset 0 0 0 1px #ffffff55}
+.lid::before{content:"";position:absolute;inset:4px;border-radius:26px 26px 3px 3px;background:#030303;box-shadow:inset 0 0 0 1px #ffffff14}
+.mscreen{position:absolute;left:16px;top:16px;width:1280px;height:800px;border-radius:10px;overflow:hidden;background:#000}
+#app2{width:1280px;height:800px}
+.mbase{position:absolute;left:-44px;top:832px;width:1400px;height:22px;border-radius:0 0 28px 28px/0 0 20px 20px;background:linear-gradient(#c3c6cc,#8a8d93 40%,#4a4c52);box-shadow:0 30px 60px #000c,inset 0 1px 0 #ffffff66}
+.mbase::before{content:"";position:absolute;left:50%;top:0;width:220px;height:9px;margin-left:-110px;border-radius:0 0 12px 12px;background:linear-gradient(#5d6066,#9b9ea4)}
 #intro{position:fixed;inset:0;z-index:5;pointer-events:none;visibility:hidden}
 .tx{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-family:Nunito,ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Varela Round",sans-serif;font-weight:800;font-size:min(calc(var(--S,100vmin)*.1),170px);line-height:1.08;letter-spacing:-.01em;white-space:nowrap}
 .l{display:inline-block;opacity:0;will-change:transform,filter,opacity}
@@ -42,6 +49,7 @@ iframe{border:0;width:390px;height:844px;display:block;pointer-events:none}
 <div class="screen"><iframe id="app" title="Мини-апка"></iframe>
 <div class="glare"></div></div>
 </div></div>
+<div id="mac"><div class="lid"><div class="mscreen"><iframe id="app2" title="Мини-апка на ноутбуке"></iframe></div></div><div class="mbase"></div></div>
 <div id="intro"><div class="tx" id="t1"></div><div class="tx" id="t2"></div></div>
 </div>
 <div id="go">Включи запись экрана и нажми</div>
@@ -52,7 +60,7 @@ const $ = id => document.getElementById(id), app = $('app'), cam = $('cam'), go 
 (()=>{let s=11;const R=()=>(s=s*16807%2147483647)/2147483647,box=document.getElementById('stars');
 for(let i=0;i<110;i++){const e=document.createElement('i'),z=.8+R()*2;e.className='s';
 const small=Math.min(innerWidth,innerHeight)<700;
-e.style.cssText=`left:${R()*100}%;top:${R()*100}%;width:calc(var(--S,100vmin)*${(z/1000).toFixed(4)});height:calc(var(--S,100vmin)*${(z/1000).toFixed(4)});--d:${19.5/(3+Math.floor(R()*4))}s;--l:-${R()*8}s`+(z>2.2?`;box-shadow:0 0 calc(var(--S,100vmin)*.006) calc(var(--S,100vmin)*.001) #bcd4ff99`:'');if(!small||i%2==0)box.appendChild(e)}})();
+e.style.cssText=`left:${R()*100}%;top:${R()*100}%;width:calc(var(--S,100vmin)*${(z/1000).toFixed(4)});height:calc(var(--S,100vmin)*${(z/1000).toFixed(4)});--d:${28/(3+Math.floor(R()*4))}s;--l:-${R()*8}s`+(z>2.2?`;box-shadow:0 0 calc(var(--S,100vmin)*.006) calc(var(--S,100vmin)*.001) #bcd4ff99`:'');if(!small||i%2==0)box.appendChild(e)}})();
 (()=>{const A=[27,111,240],B=[42,168,172];
 const mk=(id,T)=>{const box=document.getElementById(id),n=[...T].filter(c=>c!=='\n').length;let k=0;
 [...T].forEach(ch=>{if(ch==='\n'){box.appendChild(document.createElement('br'));return}
@@ -71,14 +79,42 @@ function asphalt(){
   blob(w*.05,h*.2,m*.3,'rgba(70,110,170,.2)',.7); blob(w*.98,h*.78,m*.3,'rgba(190,130,80,.13)',.6);
   for(let i=0;i<w*h/28;i++){const v=R();x.fillStyle=v>.985?'rgba(210,225,245,.45)':v>.5?'rgba(150,160,175,.09)':'rgba(0,0,0,.3)';x.fillRect(R()*w,R()*h,1+R()*1.4,1+R())}
 }
-const fit=()=>Math.min(innerWidth,innerHeight)/868;
-const rest=()=>{$('stage').style.setProperty('--S',Math.min(innerWidth,innerHeight)+'px');cam.style.transform=`perspective(1800px) scale(${fit()*.8})`};
+const fit=()=>Math.min(innerWidth,innerHeight)/868, fit2=()=>Math.min(innerWidth,innerHeight)/1400;
+const rest=()=>{$('stage').style.setProperty('--S',Math.min(innerWidth,innerHeight)+'px');cam.style.transform=`perspective(1800px) scale(${fit()*.8})`;$('mac').style.transform=`perspective(1800px) scale(${fit2()*.92})`};
 addEventListener('resize',rest); asphalt(); rest();
 
 const shim=`<style>:root{--safe-top:47px!important;--safe-bottom:20px!important;--safe-left:0px!important;--safe-right:0px!important}</style><script>(()=>{const m={};Object.defineProperty(window,'localStorage',{value:{getItem:k=>m[k]??null,setItem:(k,v)=>m[k]=String(v),removeItem:k=>delete m[k]}})})();document.documentElement.style.setProperty('--tg-sa-top','47px');document.documentElement.style.setProperty('--tg-sa-bottom','20px')<\/script>`;
 const CHROME=`<style>#__c{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483647}#__c .isl{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000}#__c .isl::after{content:"";position:absolute;right:12px;top:12px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2b4a7a,#05070c 60%)}#__c .time{position:absolute;left:38px;top:19px;font:600 17px/20px -apple-system,sans-serif;color:#fff}#__c .st{position:absolute;right:30px;top:22px}#__c .home{position:absolute;left:50%;bottom:8px;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:#fffc}</style><div id="__c"><span class="time">9:41</span><div class="isl"></div><svg class="st" width="68" height="13" fill="#fff"><path d="M0 9h3v4H0zM5 6h3v7H5zM10 3h3v10h-3zM15 0h3v13h-3z"/><path d="M30 12l-8-8q8-7 16 0z"/><rect x="43" y="1" width="21" height="11" rx="3"/><rect x="65" y="4" width="2" height="5"/></svg><div class="home"></div></div>`;
 // остров, время и значки живут внутри самой апки: на iOS iframe иначе перекрывает их
 const load=()=>new Promise(r=>{app.onload=()=>{doc().body.insertAdjacentHTML('beforeend',CHROME);r()};app.srcdoc=APP.replace('<head>','<head>'+shim)});
+const app2=$('app2'), doc2=()=>app2.contentDocument;
+const shim2=`<style>:root{--safe-top:26px!important;--safe-bottom:0px!important;--safe-left:0px!important;--safe-right:0px!important}.bar{left:240px!important;right:240px!important}</style><script>(()=>{const m={};Object.defineProperty(window,'localStorage',{value:{getItem:k=>m[k]??null,setItem:(k,v)=>m[k]=String(v),removeItem:k=>delete m[k]}})})()<\/script>`;
+const CHROME2=`<style>#__c{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483647}
+#__c .notch{position:absolute;left:50%;top:0;width:170px;height:26px;margin-left:-85px;border-radius:0 0 14px 14px;background:#000}
+#__c .cur{position:absolute;left:0;top:0;width:30px;height:30px;will-change:transform;filter:drop-shadow(0 2px 3px #0006)}</style>
+<div id="__c"><div class="notch"></div>
+<svg class="cur" viewBox="0 0 26 26"><path d="M4 2v19l4.8-4.4 3.3 7.6 3.4-1.5-3.3-7.5H19z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg></div>`;
+// фон меняется волной от центра к краям: новый слой раскрывается маской, по краю бежит светлый гребень
+function WAVE_FN(){
+  const st=document.createElement('style');
+  st.textContent='@property --a{syntax:"<percentage>";inherits:false;initial-value:0%}@property --b{syntax:"<percentage>";inherits:false;initial-value:0%}';
+  document.head.appendChild(st);
+  const ring=document.createElement('div');
+  ring.style.cssText='position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle farthest-corner at 50% 42%,transparent calc(var(--b) - 10%),rgba(255,255,255,.04) calc(var(--b) - 3%),transparent var(--b))';
+  const M='radial-gradient(circle farthest-corner at 50% 42%,#000 var(--a),transparent var(--b))';
+  setBg=function(css){
+    const back=bgBack, front=bgFront;
+    front.after(back); back.after(ring);
+    back.style.transition='none'; back.style.background=css; back.style.opacity='1';
+    back.style.webkitMaskImage=M; back.style.maskImage=M;
+    const o={duration:1400,easing:'cubic-bezier(.35,.1,.25,1)',fill:'forwards'};
+    const a=back.animate([{'--a':'-18%','--b':'0%'},{'--a':'100%','--b':'118%'}],o);
+    ring.animate([{'--b':'0%',opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.75},{'--b':'118%',opacity:0}],o);
+    a.onfinish=()=>{front.style.transition='none';front.style.opacity='0';a.cancel();back.style.maskImage='';back.style.webkitMaskImage=''};
+    [bgFront,bgBack]=[back,front];
+  };
+}
+const load2=()=>new Promise(r=>{app2.onload=()=>{doc2().body.insertAdjacentHTML('beforeend',CHROME2);app2.contentWindow.eval('('+WAVE_FN+')()');r()};app2.srcdoc=APP.replace('<head>','<head>'+shim2)});
 let ready=load(), timers=[], anim, running=false, again=false;
 const at=(t,f)=>timers.push(setTimeout(f,t*1000));
 const doc=()=>app.contentDocument;
@@ -118,6 +154,14 @@ function key(){
   n.buffer=buf; f.type='lowpass'; f.frequency.value=4200; g.gain.value=.4;
   n.connect(f).connect(g).connect(ac.destination); n.start(t);
 }
+// хлопок крышки: низкий «бум» и короткий щелчок
+function thump(){
+  const t=ac.currentTime, o=ac.createOscillator(), g=ac.createGain();
+  o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(48,t+.12);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.35,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+.2);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t+.22);
+  key();
+}
 async function play(){
   if(running) return; running=true;
   try{navigator.audioSession&&(navigator.audioSession.type='playback')}catch(e){}
@@ -130,13 +174,15 @@ async function play(){
   await ready;
   cycle();
 }
-const LOOP=19.5;
+const LOOP=28;
+let anim2=null, anim3=null;
 function cycle(){
   const t1=$('t1'),t2=$('t2'),intro=$('intro');
   t1.className=t2.className='tx';
   if(again) load(); again=true;
   intro.style.visibility='visible';
   cam.style.transition='none';cam.style.opacity=0;cam.style.filter='';cam.style.scale='';
+  const mac=$('mac');mac.style.transition='none';mac.style.opacity=0;mac.style.filter='blur(14px)';mac.style.scale='.9';
   void t1.offsetWidth;
   t1.classList.add('on'); swipe(t1);
   at(1.6,()=>t1.classList.add('out'));
@@ -144,7 +190,7 @@ function cycle(){
   at(3.5,()=>t2.classList.add('out'));
   at(3.7,()=>{cam.style.transition='opacity .45s ease';cam.style.opacity=1});
   at(4.1,()=>intro.style.visibility='hidden');
-  at(LOOP,()=>{timers.forEach(clearTimeout);timers=[];anim.cancel();anim=null;rest();cycle()});
+  at(LOOP,()=>{timers.forEach(clearTimeout);timers=[];anim.cancel();anim=null;anim2&&anim2.cancel();anim2=null;anim3&&anim3.cancel();anim3=null;rest();cycle()});
   at(3.7,()=>{
     const k=fit();
     // z: масштаб, y: сдвиг, rx/ry: наклон
@@ -172,6 +218,35 @@ function cycle(){
     // цель двигается непрерывно, поэтому узор плывёт без рывков
     const P=[[0,0],[-.5,-.15],[.5,.15],[0,-.4],[0,0]];
     at(11.9,()=>frames(3100,p=>{const n=Math.min(3,Math.floor(p*4)),e=ease(p*4-n),a=P[n],b=P[n+1];aim(a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e)}));
+    // --- MacBook: второй экземпляр апки на «рабочем столе»; первый юз вводим за кадром
+    const click2=sel=>{try{doc2().querySelector(sel).click()}catch(e){}};
+    const put2=v=>{try{doc2().querySelector('#inp').value=v}catch(e){}};
+    at(7.6,async()=>{await load2(); at(.4,()=>{put2('phariyta');click2('#send')})});
+    // на экране ноутбука юзы меняются сами, без крафта: вводим имя, отправляем, фон растекается волной
+    [['maple',15.7],['merlot',17.9],['raven',20.1]].forEach(([name,t])=>{
+      [...name].forEach((_,i)=>at(t+i*.12,()=>{put2(name.slice(0,i+1));key()}));
+      at(t+name.length*.12+.25,()=>click2('#send'))});
+    // курсор идёт по плавной кривой, узор наклоняется следом
+    const PATH=[[.55,.97],[.22,.34],[.80,.30],[.76,.74],[.26,.70],[.50,.50],[.18,.45],[.84,.58],[.52,.30]];
+    const spline=t=>{const n=PATH.length-1,i=Math.min(n-1,Math.floor(t*n)),u=t*n-i,P=k=>PATH[Math.max(0,Math.min(n,k))];
+      return [0,1].map(a=>{const p0=P(i-1)[a],p1=P(i)[a],p2=P(i+1)[a],p3=P(i+2)[a];
+        return .5*(2*p1+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u*u*u)})};
+    const aim2=(nx,ny)=>{try{const x=1280*nx,y=800*ny,w=app2.contentWindow;
+      doc2().querySelector('#__c .cur').style.transform=`translate(${x-4}px,${y-2}px)`;
+      w.dispatchEvent(new w.PointerEvent('pointermove',{pointerType:'mouse',clientX:x,clientY:y}))}catch(e){}};
+    at(15.1,()=>{
+      mac.style.transition='opacity .7s ease, filter .7s ease, scale .7s ease';mac.style.opacity=1;mac.style.filter='blur(0px)';mac.style.scale='1';
+      const K=fit2()*.92, f=(x,y)=>`perspective(1800px) scale(${K}) rotateX(${x}deg) rotateY(${y}deg)`;
+      anim2=mac.animate([{transform:f(5,-9)},{transform:f(1,5),offset:.4},{transform:f(2,-3)}],{duration:9000,easing:'ease-in-out',fill:'forwards'});
+      aim2(...PATH[0])});
+    at(15.5,()=>frames(7400,p=>{const e=ease(p);aim2(...spline(e))}));
+    // крышка захлопывается на основание, экран гаснет, затем ноутбук растворяется
+    at(23.0,()=>{anim3=mac.querySelector('.lid').animate([
+      {transform:'perspective(6000px) rotateX(0deg) scaleX(1)',filter:'brightness(1)'},
+      {transform:'perspective(6000px) rotateX(-90deg) scaleX(.9)',filter:'brightness(.3)'}],
+      {duration:450,easing:'cubic-bezier(.55,0,.85,.55)',fill:'forwards'})});
+    at(23.4,thump);
+    at(23.45,()=>{mac.style.transition='opacity .5s ease, filter .5s ease, scale .5s ease';mac.style.opacity=0;mac.style.filter='blur(10px)';mac.style.scale='.94'});
     // телефон исчезает, остаётся тот же фон, что и в первом кадре
     at(14.7,()=>{cam.style.transition='opacity .7s ease, filter .7s ease, scale .7s ease';cam.style.opacity=0;cam.style.filter='blur(16px)';cam.style.scale='.86'});
   });

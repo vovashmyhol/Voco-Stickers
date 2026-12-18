@@ -6,7 +6,7 @@
 <meta name="claude:search" content="15-секундный тизер мини-приложения Username Card внутри детализированного айфона на фоне мокрого асфальта. Нажмите на экран, чтобы запустить и записать видео.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#0c0e11;font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#fff}
-#stage{position:fixed;left:50%;top:50%;width:var(--S,100vmin);height:var(--S,100vmin);overflow:hidden;transform:translate(-50%,-50%)}
+#stage{position:fixed;left:50%;top:50%;width:var(--S,100vmin);height:var(--S,100vmin);overflow:hidden;contain:paint;transform:translate(-50%,-50%)}
 #bg{position:fixed;inset:0;width:100%;height:100%;opacity:.38}
 #glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 38% 58% at 50% 50%,#5a8cdc38,#0000 70%),radial-gradient(ellipse 32% 42% at 16% 24%,#785adc22,#0000 70%),radial-gradient(ellipse 32% 42% at 86% 80%,#c88c5a1c,#0000 70%);animation:glow 6.5s ease-in-out infinite}
 @keyframes glow{0%,100%{opacity:.5}50%{opacity:1}}
@@ -18,7 +18,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0c0e11;font-family:-a
 .phone::before{content:"";position:absolute;inset:4px;border-radius:62px;background:#030303;box-shadow:inset 0 0 0 1px #ffffff14}
 .k{position:absolute;width:5px;background:linear-gradient(90deg,#24262a,#777a80,#303237);border-radius:3px}
 .a{position:absolute;top:4px;bottom:4px;width:3px}
-.screen{isolation:isolate;transform:translateZ(0);-webkit-mask-image:-webkit-radial-gradient(#fff,#000);position:absolute;left:12px;top:12px;width:390px;height:844px;border-radius:55px;overflow:hidden;background:#000}
+.screen{position:absolute;left:12px;top:12px;width:390px;height:844px;border-radius:55px;overflow:hidden;background:#000}
 iframe{border:0;width:390px;height:844px;display:block;pointer-events:none}
 .isl,.time,.st,.home,.glare{z-index:2}
 .isl{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000}
@@ -51,7 +51,8 @@ const $ = id => document.getElementById(id), app = $('app'), cam = $('cam'), go 
 
 (()=>{let s=11;const R=()=>(s=s*16807%2147483647)/2147483647,box=document.getElementById('stars');
 for(let i=0;i<110;i++){const e=document.createElement('i'),z=.8+R()*2;e.className='s';
-e.style.cssText=`left:${R()*100}%;top:${R()*100}%;width:calc(var(--S,100vmin)*${(z/1000).toFixed(4)});height:calc(var(--S,100vmin)*${(z/1000).toFixed(4)});--d:${19.5/(3+Math.floor(R()*4))}s;--l:-${R()*8}s`+(z>2.2?`;box-shadow:0 0 calc(var(--S,100vmin)*.006) calc(var(--S,100vmin)*.001) #bcd4ff99`:'');box.appendChild(e)}})();
+const small=Math.min(innerWidth,innerHeight)<700;
+e.style.cssText=`left:${R()*100}%;top:${R()*100}%;width:calc(var(--S,100vmin)*${(z/1000).toFixed(4)});height:calc(var(--S,100vmin)*${(z/1000).toFixed(4)});--d:${19.5/(3+Math.floor(R()*4))}s;--l:-${R()*8}s`+(z>2.2?`;box-shadow:0 0 calc(var(--S,100vmin)*.006) calc(var(--S,100vmin)*.001) #bcd4ff99`:'');if(!small||i%2==0)box.appendChild(e)}})();
 (()=>{const A=[27,111,240],B=[42,168,172];
 const mk=(id,T)=>{const box=document.getElementById(id),n=[...T].filter(c=>c!=='\n').length;let k=0;
 [...T].forEach(ch=>{if(ch==='\n'){box.appendChild(document.createElement('br'));return}
